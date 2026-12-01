@@ -132,4 +132,40 @@ export async function loginUser(rawBody: unknown) {
   };
 }
 
+export async function getCurrentUser(userId: string) {
+  await connectDB();
+  const user = await User.findById(userId).select(
+    "fullName email phone role"
+  );
+
+  if (!user) {
+    throw new AuthError("User account was not found", 404);
+  }
+
+  const store =
+    user.role === "seller"
+      ? await Store.findOne({ userId: user._id }).select(
+          "businessName hostelPickup productCategories"
+        )
+      : null;
+
+  return {
+    user: {
+      id: user._id.toString(),
+      fullName: user.fullName,
+      email: user.email,
+      phone: user.phone,
+      role: user.role,
+    },
+    store: store
+      ? {
+          id: store._id.toString(),
+          businessName: store.businessName,
+          hostelPickup: store.hostelPickup,
+          productCategories: store.productCategories,
+        }
+      : null,
+  };
+}
+
 
