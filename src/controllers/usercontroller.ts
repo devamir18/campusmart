@@ -120,6 +120,13 @@ export async function loginUser(rawBody: unknown) {
     role: user.role,
   });
 
+  const store =
+    user.role === "seller"
+      ? await Store.findOne({ userId: user._id }).select(
+          "businessName hostelPickup productCategories"
+        )
+      : null;
+
   return {
     token,
     user: {
@@ -129,6 +136,14 @@ export async function loginUser(rawBody: unknown) {
       phone: user.phone,
       role: user.role,
     },
+    store: store
+      ? {
+          id: store._id.toString(),
+          businessName: store.businessName,
+          hostelPickup: store.hostelPickup,
+          productCategories: store.productCategories,
+        }
+      : null,
   };
 }
 
